@@ -1,0 +1,21 @@
+# e-LAPS Commas
+
+App moja (offline) yenye moduli mbili: **Share & Investment** na **Manager Daily**.
+Flutter: Android (APK) + Windows.
+
+## Kuanza (mara ya kwanza tu)
+1. Weka Flutter SDK, kisha kwenye folder ya project:
+   `flutter create --platforms=android,windows --project-name ecommas .`
+2. Weka `pubspec.yaml`, `.gitignore`, `README.md` na folder `lib/` kutoka zip.
+3. `flutter pub get`
+4. Windows: `flutter run -d windows` | Android: `flutter run`
+
+## Hatua
+- [x] 1. Misingi (theme, database, skrini kuu)
+- [ ] 2. Login na majukumu
+- [ ] 3. Hisa na wanahisa
+- [ ] 4. Uchambuzi na utabiri
+- [ ] 5. Ripoti (Excel/PDF/PPT)
+- [ ] 6. Manager Daily
+- [ ] 7. Kuunganisha moduli
+- [ ] 8. Setup na auto-update
