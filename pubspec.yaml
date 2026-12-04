@@ -1,7 +1,7 @@
 name: ecommas
 description: e-LAPS Commas - Share & Investment na Manager Daily (offline).
 publish_to: "none"
-version: 0.3.0+3
+version: 0.4.0+4
 
 environment:
   sdk: ">=3.0.0 <4.0.0"
