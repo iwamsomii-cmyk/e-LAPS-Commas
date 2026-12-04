@@ -1,0 +1,139 @@
+name: Release
+
+# Kila ukisukuma tag inayoanza na "v" (mfano v1.0.1), GitHub inajenga:
+#  - Setup ya Windows (.exe)
+#  - APK ya Android (.apk)
+# kisha inaziweka kwenye GitHub Releases. App inakagua hapo kupata masasisho.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Toleo kutoka kwenye tag
+        shell: bash
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          sed -i "s/static const String version = '.*';/static const String version = '$VERSION';/" lib/core/app_info.dart
+          sed -i "s/static const int build = .*;/static const int build = ${GITHUB_RUN_NUMBER};/" lib/core/app_info.dart
+          grep -n "version\|build" lib/core/app_info.dart
+
+      - name: Folder za Windows (kama hazipo kwenye repo)
+        shell: bash
+        run: |
+          if [ ! -d windows ]; then
+            cp -r lib /tmp/lib_bak
+            cp pubspec.yaml /tmp/pubspec_bak.yaml
+            flutter create --platforms=windows --project-name ecommas .
+            rm -rf lib
+            cp -r /tmp/lib_bak lib
+            cp /tmp/pubspec_bak.yaml pubspec.yaml
+          fi
+          sed -i 's/L"ecommas"/L"e-LAPS Commas"/' windows/runner/main.cpp
+
+      - run: flutter pub get
+
+      - name: Jenga Windows
+        shell: bash
+        run: flutter build windows --release --build-name="$VERSION" --build-number="$GITHUB_RUN_NUMBER"
+
+      - name: Tengeneza Setup (Inno Setup)
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DAppVersion=$env:VERSION" installer\ecommas.iss
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: installer/Output/*.exe
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Toleo kutoka kwenye tag
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          sed -i "s/static const String version = '.*';/static const String version = '$VERSION';/" lib/core/app_info.dart
+          sed -i "s/static const int build = .*;/static const int build = ${GITHUB_RUN_NUMBER};/" lib/core/app_info.dart
+
+      - name: Folder za Android (kama hazipo kwenye repo)
+        run: |
+          if [ ! -d android ]; then
+            cp -r lib /tmp/lib_bak
+            cp pubspec.yaml /tmp/pubspec_bak.yaml
+            flutter create --platforms=android --project-name ecommas .
+            rm -rf lib
+            cp -r /tmp/lib_bak lib
+            cp /tmp/pubspec_bak.yaml pubspec.yaml
+          fi
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's/android:label="[^"]*"/android:label="e-LAPS Commas"/' "$M"
+          # Ruhusa ya intaneti (ya kukagua masasisho tu) kwenye release build
+          if ! grep -q 'android.permission.INTERNET' "$M"; then
+            sed -i '0,/<application/s//<uses-permission android:name="android.permission.INTERNET"\/>\n    <application/' "$M"
+          fi
+
+      - name: Funguo thabiti ya kusaini APK
+        env:
+          KS: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KS" ]; then
+            mkdir -p ~/.android
+            echo "$KS" | base64 -d > ~/.android/debug.keystore
+          else
+            echo "::warning::Secret DEBUG_KEYSTORE_BASE64 haipo. Masasisho ya APK hayataweza kusakinishwa juu ya toleo la zamani."
+          fi
+
+      - run: flutter pub get
+
+      - name: Jenga APK
+        run: |
+          flutter build apk --release --build-name="$VERSION" --build-number="$GITHUB_RUN_NUMBER"
+          cp build/app/outputs/flutter-apk/app-release.apk "e-LAPS-Commas-$VERSION.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: e-LAPS-Commas-*.apk
+
+  release:
+    needs: [windows, android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: e-LAPS Commas ${{ github.ref_name }}
+          files: dist/*
+          generate_release_notes: true
