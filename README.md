@@ -13,8 +13,8 @@ Flutter: Android (APK) + Windows.
 ## Hatua
 - [x] 1. Misingi (theme, database, skrini kuu)
 - [x] 2. Login na majukumu
-- [ ] 3. Hisa na wanahisa
-- [ ] 4. Uchambuzi na utabiri
+- [x] 3. Hisa na wanahisa (msingi: rejista, miamala, kanuni)
+- [x] 4. Uchambuzi na utabiri (umiliki, mwenendo, utabiri, kuiga hali)
 - [ ] 5. Ripoti (Excel/PDF/PPT)
 - [ ] 6. Manager Daily
 - [ ] 7. Kuunganisha moduli
