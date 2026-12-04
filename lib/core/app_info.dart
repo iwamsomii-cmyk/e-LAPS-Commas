@@ -5,7 +5,7 @@ class AppInfo {
 
   /// Repo ya GitHub ambako masasisho (Releases) yanapakiwa: 'jina-lako/jina-la-repo'.
   /// BADILISHA 'OWNER' kuwa jina lako la GitHub ili kukagua masasisho kufanye kazi.
-  static const String updateRepo = 'OWNER/e-LAPS-Commas';
+  static const String updateRepo = 'juma/e-LAPS-Commas';
 
   static const String moduleShares = 'Share & Investment';
   static const String moduleDaily = 'Manager Daily';
