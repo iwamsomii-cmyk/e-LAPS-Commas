@@ -111,6 +111,21 @@ jobs:
             echo "::warning::Secret DEBUG_KEYSTORE_BASE64 haipo. Masasisho ya APK hayataweza kusakinishwa juu ya toleo la zamani."
           fi
 
+      - name: Rekebisha compileSdk ya plugins (file_picker n.k.)
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/compilesdk.gradle <<'EOF'
+          gradle.beforeProject { p ->
+              p.afterEvaluate {
+                  def androidExt = p.extensions.findByName('android')
+                  if (androidExt != null && p.name != 'app') {
+                      androidExt.compileSdkVersion(36)
+                  }
+              }
+          }
+          EOF
+          cat ~/.gradle/init.d/compilesdk.gradle
+
       - run: flutter pub get
 
       - name: Jenga APK
